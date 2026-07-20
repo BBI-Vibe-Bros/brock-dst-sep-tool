@@ -9,7 +9,8 @@
     "test": "echo \"Sync script ready for cloud deployment\""
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.38.0"
+    "@supabase/supabase-js": "^2.38.0",
+    "ws": "^8.18.0"
   },
   "keywords": ["fema", "medicare", "sep", "insurance", "automation"],
   "author": "Bobby Brock Insurance",

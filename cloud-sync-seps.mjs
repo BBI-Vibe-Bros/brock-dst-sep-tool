@@ -4,6 +4,7 @@
 // Bobby Brock Insurance - Professional Tool
 // Runs daily in GitHub Actions cloud environment
 
+import ws from 'ws';
 import { createClient } from '@supabase/supabase-js';
 
 // ===== CONFIGURATION (Environment Variables) =====
@@ -20,7 +21,10 @@ if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.serviceRoleKey) {
 }
 
 // Initialize Supabase client
-const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.serviceRoleKey);
+const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.serviceRoleKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+  realtime: { transport: ws },
+});
 
 // FEMA API Configuration
 const FEMA_API_BASE = 'https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries';
