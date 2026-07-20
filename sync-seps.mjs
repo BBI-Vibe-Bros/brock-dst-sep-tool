@@ -28,7 +28,7 @@ const twoYearsAgoStr = twoYearsAgo.toISOString().split('T')[0];
 const FEMA_URL = `https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?$orderby=declarationDate desc&$filter=declarationDate ge ${twoYearsAgoStr}`;
 
 const fetchFemaDisasters = async () => {
-  console.log("�� Fetching FEMA data for Medicare SEP eligibility...");
+  console.log("📥 Fetching FEMA data for Medicare SEP eligibility...");
   const res = await fetch(FEMA_URL);
   const json = await res.json();
   return json.DisasterDeclarationsSummaries || [];
@@ -93,6 +93,52 @@ const isActiveDisaster = (disaster) => {
   return false;
 };
 
+const deactivateStaleDisasters = async (activeDisasterNumbers) => {
+  const activeSet = new Set(activeDisasterNumbers);
+
+  const { data: dbActive, error } = await supabase
+    .from('seps')
+    .select('fema_disaster_number, disaster_name')
+    .eq('status', true);
+
+  if (error) {
+    console.error('❌ Error fetching active disasters for cleanup:', error.message);
+    return 0;
+  }
+
+  const toDeactivate = (dbActive || []).filter(
+    (row) => !activeSet.has(row.fema_disaster_number)
+  );
+
+  if (toDeactivate.length === 0) {
+    console.log('🧹 No stale disasters to deactivate.');
+    return 0;
+  }
+
+  const staleNumbers = toDeactivate.map((row) => row.fema_disaster_number);
+  const { error: updateError } = await supabase
+    .from('seps')
+    .update({
+      status: false,
+      sep_eligible: false,
+      days_remaining: null,
+      last_updated: new Date().toISOString(),
+    })
+    .in('fema_disaster_number', staleNumbers);
+
+  if (updateError) {
+    console.error('❌ Error deactivating stale disasters:', updateError.message);
+    return 0;
+  }
+
+  for (const row of toDeactivate) {
+    console.log(`🧹 Deactivated ${row.fema_disaster_number} (${row.disaster_name})`);
+  }
+
+  console.log(`🧹 Deactivated ${toDeactivate.length} stale disaster(s).`);
+  return toDeactivate.length;
+};
+
 const syncToSupabase = async () => {
   const disasters = await fetchFemaDisasters();
 
@@ -112,6 +158,7 @@ const syncToSupabase = async () => {
   console.log(`🔥 Found ${activeDisasters.length} active disasters with potential SEP eligibility.`);
 
   let count = 0;
+  const syncedActiveNumbers = [];
 
   for (const d of activeDisasters) {
     // Medicare SEP end date: Use assistance end date
@@ -150,7 +197,7 @@ const syncToSupabase = async () => {
       fema_link: `https://www.fema.gov/disaster/${d.disasterNumber}`,
       disaster_name: d.declarationTitle,
       fema_disaster_number: d.disasterNumber,
-      status: true, // Mark as active
+      status: sepEligible,
       region: d.region, // FEMA region
       county_count: d.counties.length,
       assistance_days: assistanceDays,
@@ -159,6 +206,7 @@ const syncToSupabase = async () => {
       sep_eligible: sepEligible,
       sep_end_date: sepEndDate,
       days_remaining: daysRemaining > 0 ? daysRemaining : null,
+      last_updated: new Date().toISOString(),
     };
 
     const { error } = await supabase
@@ -173,10 +221,15 @@ const syncToSupabase = async () => {
         : 'SEP expired';
       console.log(`✅ Synced ${d.disasterNumber} (${d.counties.length} counties, SEP: ${sepStatus})`);
       count++;
+      if (sepEligible) {
+        syncedActiveNumbers.push(d.disasterNumber);
+      }
     }
   }
 
-  console.log(`🎉 Medicare SEP sync complete: ${count} disasters with SEP eligibility updated.`);
+  const deactivatedCount = await deactivateStaleDisasters(syncedActiveNumbers);
+
+  console.log(`🎉 Medicare SEP sync complete: ${count} disasters updated, ${deactivatedCount} deactivated.`);
 };
 
 syncToSupabase();
