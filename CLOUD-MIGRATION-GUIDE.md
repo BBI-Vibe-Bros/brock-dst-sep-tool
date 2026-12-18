@@ -55,11 +55,11 @@ Your Supabase credentials need to be stored securely:
 
    **Secret 1:**
    - Name: `SUPABASE_URL`
-   - Value: `https://jdwidpewtalkgdmgptxi.supabase.co`
+   - Value: `https://ljlhgqkpxairpixupgct.supabase.co`
 
   **Secret 2:**
-  - Name: `SUPABASE_SERVICE_ROLE_KEY`
-  - Value: `your service_role key from Supabase Project Settings > API`
+  - Name: `SUPABASE_SECRET_KEY`
+  - Value: `your sb_secret_... key from Supabase Project Settings > API Keys`
 
 ### **Step 4: Test the Automation**
 1. Go to **Actions** tab in your repository

@@ -12,9 +12,9 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.10",
-    "dotenv": "^16.5.0",
-    "node-fetch": "^3.3.2",
-    "ws": "^8.18.0"
+    "@supabase/supabase-js": "2.120.1",
+    "dotenv": "16.5.0",
+    "node-fetch": "3.3.2",
+    "ws": "8.18.0"
   }
 }

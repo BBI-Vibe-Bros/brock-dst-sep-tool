@@ -9,7 +9,7 @@ Your frontend is **ready to use** - just open `index.html` in a web browser!
 ### Files Included:
 - `index.html` - Main application interface
 - `style.css` - Professional styling for insurance agents
-- `app.js` - Application logic (already configured with your Supabase credentials)
+- `app.js` - Application logic (reads the publishable key from `index.html`)
 
 ## 💻 How to Use
 
