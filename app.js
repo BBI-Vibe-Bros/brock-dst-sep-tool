@@ -5,12 +5,12 @@
 // Values are injected from index.html so credentials are configured in one place.
 const SUPABASE_CONFIG = window.SUPABASE_CONFIG || {};
 
-if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) {
-    throw new Error('Missing SUPABASE_CONFIG. Update Supabase URL and anon key in index.html.');
+if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.publishableKey) {
+    throw new Error('Missing SUPABASE_CONFIG. Update Supabase URL and publishable key in index.html.');
 }
 
 // Initialize Supabase client
-const supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+const supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey);
 
 // State abbreviation to full name map
 const STATE_NAMES = {

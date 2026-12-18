@@ -10,18 +10,28 @@ import { createClient } from '@supabase/supabase-js';
 // ===== CONFIGURATION (Environment Variables) =====
 const SUPABASE_CONFIG = {
     url: process.env.SUPABASE_URL,
-    serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY
+    secretKey: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
 };
 
 // Validate environment variables
-if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.serviceRoleKey) {
+if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.secretKey) {
     console.error('❌ Missing required environment variables:');
-    console.error('   SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set');
+    console.error('   SUPABASE_URL and SUPABASE_SECRET_KEY must be set');
+    process.exit(1);
+}
+
+if (SUPABASE_CONFIG.secretKey.startsWith('eyJ')) {
+    console.error('❌ Legacy JWT service_role keys are no longer accepted. Set SUPABASE_SECRET_KEY to an sb_secret_... key.');
+    process.exit(1);
+}
+
+if (!SUPABASE_CONFIG.secretKey.startsWith('sb_secret_')) {
+    console.error('❌ SUPABASE_SECRET_KEY must be a secret key that starts with sb_secret_.');
     process.exit(1);
 }
 
 // Initialize Supabase client
-const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.serviceRoleKey, {
+const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.secretKey, {
   auth: { persistSession: false, autoRefreshToken: false },
   realtime: { transport: ws },
 });
